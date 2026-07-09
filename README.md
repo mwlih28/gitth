@@ -29,16 +29,51 @@ harici bir veritabanı **gerektirmez**.
 
 ## Kurulum
 
-```bash
-# Derle
-go build -o kaptan ./cmd/kaptan
+### Tek satırla (önerilen)
 
-# Çalıştır (varsayılan :9443)
-./kaptan
+Kurulum betiği binary'yi derler/kurar, bir **systemd servisi** oluşturur,
+başlatır ve ilk kurulum parolasını ekrana yazar:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/mwlih28/gitth/main/install.sh | sudo bash
+```
+
+Ya da depoyu klonladıysanız:
+
+```bash
+git clone https://github.com/mwlih28/gitth && cd gitth
+sudo ./install.sh
+```
+
+Betik açılışta otomatik başlayan bir servis kurar. Özelleştirme (ortam değişkeni):
+
+```bash
+KAPTAN_ADDR=:8080 KAPTAN_USER=yonetici sudo -E ./install.sh
+```
+
+Kaldırmak için:
+
+```bash
+sudo ./install.sh --uninstall   # veriyi korur; silmek için: sudo rm -rf /var/lib/kaptan
+```
+
+### Elle derleme
+
+```bash
+make build        # veya: go build -o kaptan ./cmd/kaptan
+./kaptan          # varsayılan :9443, ./kaptan-data
 ```
 
 İlk açılışta bir `admin` hesabı oluşturulur ve parola **yalnızca bir kez**
-konsola yazdırılır — kaydedin.
+konsola (servis kurulumunda `journalctl -u kaptan`) yazdırılır — kaydedin.
+
+### Servis yönetimi
+
+```bash
+systemctl status kaptan     # durum
+systemctl restart kaptan    # yeniden başlat
+journalctl -u kaptan -f     # canlı günlük
+```
 
 ### Seçenekler
 

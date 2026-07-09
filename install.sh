@@ -29,6 +29,8 @@ KAPTAN_USER="${KAPTAN_USER:-admin}"
 KAPTAN_DATA="${KAPTAN_DATA:-/var/lib/kaptan}"
 KAPTAN_REPO="${KAPTAN_REPO:-https://github.com/mwlih28/gitth}"
 KAPTAN_REF="${KAPTAN_REF:-main}"
+# Hazır binary'lerin sunulduğu ham (raw) taban adres.
+KAPTAN_RAW="${KAPTAN_RAW:-https://raw.githubusercontent.com/mwlih28/gitth/main}"
 
 # ---- renkli çıktı ----
 c_blue=$'\033[34m'; c_green=$'\033[32m'; c_yellow=$'\033[33m'; c_red=$'\033[31m'; c_dim=$'\033[2m'; c_off=$'\033[0m'
@@ -36,6 +38,29 @@ say()  { printf '%s⚓ %s%s\n' "$c_blue" "$1" "$c_off"; }
 ok()   { printf '%s✓ %s%s\n' "$c_green" "$1" "$c_off"; }
 warn() { printf '%s! %s%s\n' "$c_yellow" "$1" "$c_off"; }
 die()  { printf '%s✗ %s%s\n' "$c_red" "$1" "$c_off" >&2; exit 1; }
+
+# download_binary <arch> <hedef>: hazır binary'yi raw adresten indirir.
+# Başarılıysa 0, indirme aracı yoksa/başarısızsa sıfırdan farklı döner.
+download_binary() {
+  local arch="$1" out="$2" url="$KAPTAN_RAW/dist/kaptan-linux-$1"
+  say "Hazır binary indiriliyor: $url"
+  if command -v curl >/dev/null 2>&1; then
+    curl -fsSL "$url" -o "$out" 2>/dev/null || return 1
+  elif command -v wget >/dev/null 2>&1; then
+    wget -qO "$out" "$url" || return 1
+  else
+    return 1
+  fi
+  # Boş/HTML (404) dosyaları ele: en az 1 MB ve ELF başlığı beklenir.
+  [ -s "$out" ] || return 1
+  if command -v head >/dev/null 2>&1 && head -c 4 "$out" | grep -q $'\x7fELF'; then
+    chmod +x "$out"; return 0
+  fi
+  # ELF doğrulaması yapılamadıysa boyuta bak (indirilen sayfa küçük olur).
+  local sz; sz=$(wc -c < "$out" 2>/dev/null || echo 0)
+  if [ "$sz" -gt 1000000 ]; then chmod +x "$out"; return 0; fi
+  return 1
+}
 
 # ---- kaldırma ----
 if [ "${1:-}" = "--uninstall" ] || [ "${1:-}" = "uninstall" ]; then
@@ -62,6 +87,13 @@ say "Kaptan kurulumu başlıyor…"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SRC=""
 
+# Hedef mimariyi Go adlandırmasına çevir (dist/kaptan-linux-<arch>).
+case "$(uname -m)" in
+  x86_64|amd64) ARCH="amd64" ;;
+  aarch64|arm64) ARCH="arm64" ;;
+  *) ARCH="" ;;
+esac
+
 if [ -x "$SCRIPT_DIR/kaptan" ]; then
   SRC="$SCRIPT_DIR/kaptan"
   ok "Hazır binary bulundu: $SRC"
@@ -70,8 +102,12 @@ elif [ -f "$SCRIPT_DIR/go.mod" ] && command -v go >/dev/null 2>&1; then
   ( cd "$SCRIPT_DIR" && go build -trimpath -ldflags "-s -w" -o /tmp/kaptan.build ./cmd/kaptan )
   SRC="/tmp/kaptan.build"
   ok "Derleme tamam."
+elif [ -n "$ARCH" ] && download_binary "$ARCH" /tmp/kaptan.build; then
+  # curl | bash senaryosu: Go gerekmeden hazır binary indirilir.
+  SRC="/tmp/kaptan.build"
+  ok "Hazır binary indirildi (linux-$ARCH)."
 elif command -v go >/dev/null 2>&1; then
-  say "Depo klonlanıp derleniyor ($KAPTAN_REF)…"
+  say "Hazır binary alınamadı; kaynaktan derleniyor ($KAPTAN_REF)…"
   command -v git >/dev/null 2>&1 || die "git gerekli ama bulunamadı."
   TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
   git clone --depth 1 --branch "$KAPTAN_REF" "$KAPTAN_REPO" "$TMP/src" >/dev/null 2>&1 \
@@ -80,7 +116,7 @@ elif command -v go >/dev/null 2>&1; then
   SRC="/tmp/kaptan.build"
   ok "Derleme tamam."
 else
-  die "Go bulunamadı ve hazır binary yok. Go kurun (https://go.dev/dl) ya da derlenmiş 'kaptan' dosyasını betiğin yanına koyun."
+  die "Hazır binary indirilemedi ve Go yok. Go kurun (https://go.dev/dl) ya da derlenmiş 'kaptan' dosyasını betiğin yanına koyun."
 fi
 
 # ---- kur ----

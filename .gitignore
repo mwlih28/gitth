@@ -2,6 +2,12 @@
 /kaptan
 /kaptan-data/
 
+# dist/ genelde derleme çıktısıdır; ancak dağıtılan hazır Linux binary'leri
+# install.sh raw URL'den indirebilsin diye depoda tutulur.
+dist/*
+!dist/kaptan-linux-amd64
+!dist/kaptan-linux-arm64
+
 # Yerel veri dizini
 *.log
 

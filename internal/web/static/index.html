@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Kaptan · Sunucu Paneli</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='26'%3E%E2%9A%93%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <!-- Giriş ekranı -->
+  <div id="login" class="login" hidden>
+    <form id="login-form" class="login-card" autocomplete="off">
+      <div class="login-brand"><span class="anchor">⚓</span> Kaptan</div>
+      <p class="login-sub">Sunucunun dümeni sende.</p>
+      <label>Kullanıcı adı
+        <input id="login-user" name="username" type="text" autocomplete="username" required>
+      </label>
+      <label>Parola
+        <input id="login-pass" name="password" type="password" autocomplete="current-password" required>
+      </label>
+      <button type="submit" class="btn btn-primary btn-block">Giriş yap</button>
+      <div id="login-error" class="login-error" hidden></div>
+    </form>
+  </div>
+
+  <!-- Uygulama kabuğu -->
+  <div id="app" class="app" hidden>
+    <aside class="sidebar">
+      <div class="brand"><span class="anchor">⚓</span><span class="brand-name">Kaptan</span></div>
+      <nav class="nav" id="nav"></nav>
+      <div class="sidebar-foot">
+        <button id="theme-toggle" class="icon-btn" title="Tema değiştir">◑</button>
+        <button id="logout" class="icon-btn" title="Çıkış">⎋</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button id="menu-toggle" class="icon-btn only-mobile" title="Menü">☰</button>
+        <h1 id="view-title">Panel</h1>
+        <div class="topbar-right">
+          <span id="host-name" class="host-chip"></span>
+        </div>
+      </header>
+      <div id="view" class="view"></div>
+    </main>
+    <div id="scrim" class="scrim" hidden></div>
+  </div>
+
+  <!-- Bildirim çekmecesi -->
+  <div id="toasts" class="toasts"></div>
+
+  <script src="app.js" type="module"></script>
+</body>
+</html>

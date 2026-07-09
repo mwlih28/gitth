@@ -1,0 +1,11 @@
+# Derlenmiş binary
+/kaptan
+/kaptan-data/
+
+# Yerel veri dizini
+*.log
+
+# Geliştirici ortamları
+.DS_Store
+.idea/
+.vscode/
